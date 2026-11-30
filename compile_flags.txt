@@ -1,0 +1,7 @@
+-xc++
+-std=c++26
+-Wall
+-Wextra
+-Wpedantic
+-Wshadow
+-Wconversion
