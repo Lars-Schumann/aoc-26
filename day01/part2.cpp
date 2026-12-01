@@ -3,32 +3,29 @@
 #include <cstdint>
 #include <iostream>
 #include <print>
-#include <string>
 
 int main() {
-  std::string line;
-  int lines = 0;
+  // uint64_t num_values = 0;
 
-  std::uint64_t counts[1000]{};
+  std::array<uint64_t, 1000> counts{};
 
-  while (std::getline(std::cin, line)) {
-    lines++;
-    int index = std::stoi(line);
-    counts[index]++;
+  for (uint64_t id; std::cin >> id;) {
+    // num_values++;
+    counts.at(id)++;
   }
 
-  std::println("day 01, part 1: {} lines", lines);
-  std::println("counts: {}", counts);
+  // std::println("day 01, part 2: {} num_values", num_values);
+  // std::println("counts: {}", counts);
 
   std::uint64_t least_common_id_a = 0, least_common_id_b = 0,
                 least_common_id_c = 0;
 
-  std::uint64_t least_common_id_a_count = 10000000,
-                least_common_id_b_count = 10000000,
-                least_common_id_c_count = 10000000;
+  std::uint64_t least_common_id_a_count = UINT64_MAX,
+                least_common_id_b_count = UINT64_MAX,
+                least_common_id_c_count = UINT64_MAX;
 
-  for (std::size_t current_id = 3; current_id < 1000; current_id++) {
-    std::uint64_t current_id_count = counts[current_id];
+  for (std::size_t current_id = 0; current_id < 1000; current_id++) {
+    std::uint64_t current_id_count = counts.at(current_id);
     if (current_id_count == 0) {
       continue;
     }
@@ -49,15 +46,15 @@ int main() {
       }
     }
   }
-  std::println("least_common_id_a: {} [count: {}],"
-               "least_common_id_b: {} [count: {}],"
-               "least_common_id_c: {} [count: {}]",
-               least_common_id_a, least_common_id_a_count, least_common_id_b,
-               least_common_id_b_count, least_common_id_c,
-               least_common_id_c_count);
+  // std::println("least_common_id_a: {} [count: {}],"
+  //              "least_common_id_b: {} [count: {}],"
+  //              "least_common_id_c: {} [count: {}]",
+  //              least_common_id_a, least_common_id_a_count, least_common_id_b,
+  //              least_common_id_b_count, least_common_id_c,
+  //              least_common_id_c_count);
 
   std::uint64_t result =
       least_common_id_a * least_common_id_b * least_common_id_c;
 
-  std::println("result: {}", result);
+  std::println("{}", result);
 }
