@@ -22,3 +22,7 @@ run/%: build/%
 # make san/day00/part2   (sanitized, stdin: day00/input.txt)
 san/%: build/san/%
 	./$< < $(dir $*)input.txt
+
+# make bench/day00/part1 (hyperfine, stdin: day00/input.txt)
+bench/%: build/%
+	hyperfine -N --warmup 100 --metrics time_wall_clock:us,memory_peak_resident:KiB --input $(dir $*)input.txt ./$<

@@ -20,6 +20,8 @@
             llvm.clang-tools # clangd, clang-format, clang-tidy
             llvm.lldb
             llvm.llvm # llvm-symbolizer: file:line in sanitizer traces
+
+            pkgs.hyperfine # benchmarking
           ];
         };
       }
