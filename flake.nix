@@ -21,7 +21,7 @@
             llvm.lldb
             llvm.llvm # llvm-symbolizer: file:line in sanitizer traces
 
-            pkgs.hyperfine # benchmarking
+            pkgs.nanobench # benchmarking
           ];
         };
       }

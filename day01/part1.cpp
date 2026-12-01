@@ -1,15 +1,23 @@
+#include "../common/harness.hpp"
+
 #include <algorithm>
+#include <array>
 #include <cstddef>
 #include <cstdint>
-#include <iostream>
-#include <print>
+#include <span>
+#include <spanstream>
+#include <string_view>
 
-int main() {
+auto solve(std::span<const std::uint8_t> input_bytes) {
+  const std::string_view input_string{
+      reinterpret_cast<const char *>(input_bytes.data()), input_bytes.size()};
+  std::ispanstream input_stream{input_string};
+
   // uint64_t num_values = 0;
 
   std::array<uint64_t, 1000> counts{};
 
-  for (uint64_t id; std::cin >> id;) {
+  for (uint64_t id; input_stream >> id;) {
     // num_values++;
     counts.at(id)++;
   }
@@ -52,5 +60,7 @@ int main() {
 
   std::uint64_t result = most_common_id_a * most_common_id_b * most_common_id_c;
 
-  std::println("{}", result);
+  return result;
 }
+
+int main() { return harness::run<solve>(); }
