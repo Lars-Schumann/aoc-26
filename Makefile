@@ -7,16 +7,18 @@ SANFLAGS := $(shell cat compile_flags.txt) -O1 -g \
 
 .PRECIOUS: build/% build/san/%
 
-build/%: %.cpp compile_flags.txt
-	@mkdir -p $(@D)
-	$(CXX) $(CXXFLAGS) $< -o $@
-
 build/san/%: %.cpp compile_flags.txt
 	@mkdir -p $(@D)
 	$(CXX) $(SANFLAGS) $< -o $@
 
-run-%: build/%
-	./$<
+build/%: %.cpp compile_flags.txt
+	@mkdir -p $(@D)
+	$(CXX) $(CXXFLAGS) $< -o $@
 
-san-%: build/san/%
-	./$<
+# make run/day00/part1   (stdin: day00/input.txt)
+run/%: build/%
+	./$< < $(dir $*)input.txt
+
+# make san/day00/part2   (sanitized, stdin: day00/input.txt)
+san/%: build/san/%
+	./$< < $(dir $*)input.txt
