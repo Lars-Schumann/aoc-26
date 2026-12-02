@@ -5,7 +5,7 @@
 #include <ranges>
 #include <span>
 
-auto solve(std::span<const std::uint8_t> input_bytes) {
+auto solve(std::span<const uint8_t> input_bytes) {
   std::array<uint64_t, 1000> counts{};
 
   for (auto chunk : input_bytes | std::views::chunk(4)) {
@@ -59,7 +59,7 @@ auto solve(std::span<const std::uint8_t> input_bytes) {
     min_ids_counts[0] = current_id_count;
   }
 
-  const std::uint64_t result = min_ids[0] * min_ids[1] * min_ids[2];
+  const uint64_t result = min_ids[0] * min_ids[1] * min_ids[2];
 
   return result;
 }
