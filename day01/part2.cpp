@@ -1,6 +1,5 @@
 #include "../common/harness.hpp"
 
-#include <algorithm>
 #include <array>
 #include <cstddef>
 #include <cstdint>
@@ -8,12 +7,9 @@
 #include <span>
 
 auto solve(std::span<const std::uint8_t> input_bytes) {
-  // uint64_t num_values = 0;
-
   std::array<uint64_t, 1000> counts{};
 
   for (auto chunk : input_bytes | std::views::chunk(4)) {
-    // num_values++;
     const auto to_digit = [](uint8_t c) -> uint64_t {
       return uint64_t{c} - uint64_t{'0'};
     };
@@ -24,47 +20,46 @@ auto solve(std::span<const std::uint8_t> input_bytes) {
     counts.at(id)++;
   }
 
-  // std::println("day 01, part 2: {} num_values", num_values);
-  // std::println("counts: {}", counts);
-
-  std::uint64_t least_common_id_a = 0, least_common_id_b = 0,
-                least_common_id_c = 0;
-
-  std::uint64_t least_common_id_a_count = UINT64_MAX,
-                least_common_id_b_count = UINT64_MAX,
-                least_common_id_c_count = UINT64_MAX;
+  // these need to be in sync and counts are sorted (descending)
+  std::array<uint64_t, 3> min_ids = {UINT64_MAX, UINT64_MAX, UINT64_MAX};
+  std::array<uint64_t, 3> min_ids_counts = {UINT64_MAX, UINT64_MAX, UINT64_MAX};
 
   for (std::size_t current_id = 0; current_id < 1000; current_id++) {
     std::uint64_t current_id_count = counts.at(current_id);
     if (current_id_count == 0) {
       continue;
     }
-    std::uint64_t max_of_least_common_id_counts =
-        std::max({least_common_id_a_count, least_common_id_b_count,
-                  least_common_id_c_count});
 
-    if (current_id_count < max_of_least_common_id_counts) {
-      if (least_common_id_a_count == max_of_least_common_id_counts) {
-        least_common_id_a = current_id;
-        least_common_id_a_count = current_id_count;
-      } else if (least_common_id_b_count == max_of_least_common_id_counts) {
-        least_common_id_b = current_id;
-        least_common_id_b_count = current_id_count;
-      } else {
-        least_common_id_c = current_id;
-        least_common_id_c_count = current_id_count;
-      }
+    if (current_id_count > min_ids_counts[0]) {
+      continue;
     }
-  }
-  // std::println("least_common_id_a: {} [count: {}],"
-  //              "least_common_id_b: {} [count: {}],"
-  //              "least_common_id_c: {} [count: {}]",
-  //              least_common_id_a, least_common_id_a_count, least_common_id_b,
-  //              least_common_id_b_count, least_common_id_c,
-  //              least_common_id_c_count);
 
-  std::uint64_t result =
-      least_common_id_a * least_common_id_b * least_common_id_c;
+    if (current_id_count < min_ids_counts[2]) {
+      min_ids[0] = min_ids[1];
+      min_ids_counts[0] = min_ids_counts[1];
+
+      min_ids[1] = min_ids[2];
+      min_ids_counts[1] = min_ids_counts[2];
+
+      min_ids[2] = current_id;
+      min_ids_counts[2] = current_id_count;
+      continue;
+    }
+
+    if (current_id_count < min_ids_counts[1]) {
+      min_ids[0] = min_ids[1];
+      min_ids_counts[0] = min_ids_counts[1];
+
+      min_ids[1] = current_id;
+      min_ids_counts[1] = current_id_count;
+      continue;
+    }
+
+    min_ids[0] = current_id;
+    min_ids_counts[0] = current_id_count;
+  }
+
+  std::uint64_t result = min_ids[0] * min_ids[1] * min_ids[2];
 
   return result;
 }
