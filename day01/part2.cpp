@@ -4,21 +4,23 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <ranges>
 #include <span>
-#include <spanstream>
-#include <string_view>
 
 auto solve(std::span<const std::uint8_t> input_bytes) {
-  const std::string_view input_string{
-      reinterpret_cast<const char *>(input_bytes.data()), input_bytes.size()};
-  std::ispanstream input_stream{input_string};
-
   // uint64_t num_values = 0;
 
   std::array<uint64_t, 1000> counts{};
 
-  for (uint64_t id; input_stream >> id;) {
+  for (auto chunk : input_bytes | std::views::chunk(4)) {
     // num_values++;
+    const auto to_digit = [](uint8_t c) -> uint64_t {
+      return uint64_t{c} - uint64_t{'0'};
+    };
+    uint64_t d1 = to_digit(chunk[0]);
+    uint64_t d2 = to_digit(chunk[1]);
+    uint64_t d3 = to_digit(chunk[2]);
+    uint64_t id = 100 * d1 + 10 * d2 + d3;
     counts.at(id)++;
   }
 
