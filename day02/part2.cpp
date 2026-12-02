@@ -1,0 +1,81 @@
+#include "../common/harness.hpp"
+
+#include <algorithm>
+#include <array>
+#include <cstdint>
+#include <ranges>
+#include <span>
+#include <vector>
+
+// roygbv
+
+auto byte_to_num(uint8_t byte) -> int64_t {
+  if (byte == 'r') {
+    return 0;
+  } else if (byte == 'o') {
+    return 1;
+  } else if (byte == 'y') {
+    return 2;
+  } else if (byte == 'g') {
+    return 3;
+  } else if (byte == 'b') {
+    return 4;
+  } else if (byte == 'v') {
+    return 5;
+  }
+
+  throw;
+}
+
+auto distance_nums(int64_t from, int64_t to) -> uint64_t {
+
+  int64_t res = to - from;
+
+  if (res <= 0) {
+    res += 6;
+  }
+
+  return static_cast<uint64_t>(res);
+}
+
+auto distance_chars(uint8_t from, uint8_t to) -> uint64_t {
+  int64_t from_num = byte_to_num(from);
+  int64_t to_num = byte_to_num(to);
+
+  return (distance_nums(from_num, to_num));
+}
+
+auto solve(std::span<const uint8_t> input_bytes) -> int64_t {
+
+  std::array<int64_t, 6> counts{};
+
+  for (uint8_t b : input_bytes) {
+    counts[static_cast<uint64_t>(byte_to_num(b))] += 1;
+  }
+
+  std::vector<int64_t> nonzero_thingies{};
+
+  for (int i : std::views::iota(0, 6)) {
+    if (counts[static_cast<size_t>(i)] > 0) {
+      nonzero_thingies.push_back(i);
+    }
+  }
+
+  int64_t sum = 0;
+
+  for (int64_t nonzero : nonzero_thingies) {
+    sum += (counts[static_cast<size_t>(nonzero)] - 1) * 6;
+  }
+
+  sum += distance_nums(0, nonzero_thingies[0]);
+
+  std::reverse(nonzero_thingies.begin(), nonzero_thingies.end());
+
+  for (auto pair : nonzero_thingies | std::views::slide(2)) {
+    sum += distance_nums(pair[0], pair[1]);
+  }
+
+  return sum;
+}
+
+int main() { return harness::run<solve>(); }
