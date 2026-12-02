@@ -1,7 +1,6 @@
 #include "../common/harness.hpp"
 
 #include <array>
-#include <cstddef>
 #include <cstdint>
 #include <ranges>
 #include <span>
@@ -13,10 +12,10 @@ auto solve(std::span<const std::uint8_t> input_bytes) {
     const auto to_digit = [](uint8_t c) -> uint64_t {
       return uint64_t{c} - uint64_t{'0'};
     };
-    uint64_t d1 = to_digit(chunk[0]);
-    uint64_t d2 = to_digit(chunk[1]);
-    uint64_t d3 = to_digit(chunk[2]);
-    uint64_t id = 100 * d1 + 10 * d2 + d3;
+    const uint64_t d1 = to_digit(chunk[0]);
+    const uint64_t d2 = to_digit(chunk[1]);
+    const uint64_t d3 = to_digit(chunk[2]);
+    const uint64_t id = 100 * d1 + 10 * d2 + d3;
     counts.at(id)++;
   }
 
@@ -24,8 +23,9 @@ auto solve(std::span<const std::uint8_t> input_bytes) {
   std::array<uint64_t, 3> min_ids = {UINT64_MAX, UINT64_MAX, UINT64_MAX};
   std::array<uint64_t, 3> min_ids_counts = {UINT64_MAX, UINT64_MAX, UINT64_MAX};
 
-  for (std::size_t current_id = 0; current_id < 1000; current_id++) {
-    std::uint64_t current_id_count = counts.at(current_id);
+  for (auto [_current_id, current_id_count] : counts | std::views::enumerate) {
+    const uint64_t current_id = static_cast<uint64_t>(_current_id);
+
     if (current_id_count == 0) {
       continue;
     }
@@ -59,7 +59,7 @@ auto solve(std::span<const std::uint8_t> input_bytes) {
     min_ids_counts[0] = current_id_count;
   }
 
-  std::uint64_t result = min_ids[0] * min_ids[1] * min_ids[2];
+  const std::uint64_t result = min_ids[0] * min_ids[1] * min_ids[2];
 
   return result;
 }
