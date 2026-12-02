@@ -47,11 +47,20 @@ auto distance_chars(uint8_t from, uint8_t to) -> uint64_t {
 
 auto solve(std::span<const uint8_t> input_bytes) -> int64_t {
 
+  std::array<int64_t, 256> counts_wide{};
+
   std::array<int64_t, 6> counts{};
 
   for (uint8_t b : input_bytes) {
-    counts[static_cast<uint64_t>(byte_to_num(b))] += 1;
+    counts_wide[b] += 1;
   }
+
+  counts[0] = counts_wide['r'];
+  counts[1] = counts_wide['o'];
+  counts[2] = counts_wide['y'];
+  counts[3] = counts_wide['g'];
+  counts[4] = counts_wide['b'];
+  counts[5] = counts_wide['v'];
 
   std::vector<int64_t> nonzero_thingies{};
 
