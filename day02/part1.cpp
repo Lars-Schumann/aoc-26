@@ -29,11 +29,8 @@ auto color_to_num(uint8_t color) -> int64_t {
     }
 }
 
-auto distance_colors(uint8_t from, uint8_t to) -> int64_t {
-    int64_t from_num = color_to_num(from);
-    int64_t to_num = color_to_num(to);
-
-    int64_t distance = to_num - from_num;
+auto distance_nums(int64_t from, int64_t to) -> int64_t {
+    int64_t distance = to - from;
 
     if (distance <= 0) {
         distance += 6;
@@ -44,11 +41,12 @@ auto distance_colors(uint8_t from, uint8_t to) -> int64_t {
 
 auto solve(std::span<const uint8_t> input_bytes) -> int64_t {
     int64_t sum = 0;
-    uint8_t current = 'r';
+    int64_t current_num = color_to_num('r');
 
-    for (uint8_t next : input_bytes) {
-        sum += distance_colors(current, next);
-        current = next;
+    for (uint8_t next_color : input_bytes) {
+        int64_t next_num = color_to_num(next_color);
+        sum += distance_nums(current_num, next_num);
+        current_num = next_num;
     }
 
     return sum;
