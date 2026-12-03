@@ -48,13 +48,7 @@ auto distance_colors(uint8_t from, uint8_t to) -> int64_t {
     int64_t from_num = color_to_num(from);
     int64_t to_num = color_to_num(to);
 
-    int64_t distance = to_num - from_num;
-
-    if (distance <= 0) {
-        distance += 6;
-    }
-
-    return distance;
+    return distance_nums(from_num, to_num);
 }
 
 auto solve(std::span<const uint8_t> input_bytes) -> int64_t {
