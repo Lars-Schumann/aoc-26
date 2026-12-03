@@ -29,32 +29,35 @@ auto color_to_num(uint8_t color) -> int64_t {
         return 5;
 
     default:
-        throw "unknow color";
+        throw "unknown color";
     }
 }
 
-auto distance_nums(int64_t from, int64_t to) -> uint64_t {
+auto distance_nums(int64_t from, int64_t to) -> int64_t {
+    int64_t distance = to - from;
 
-    int64_t res = to - from;
-
-    if (res <= 0) {
-        res += 6;
+    if (distance <= 0) {
+        distance += 6;
     }
 
-    return static_cast<uint64_t>(res);
+    return distance;
 }
 
-auto distance_colors(uint8_t from, uint8_t to) -> uint64_t {
+auto distance_colors(uint8_t from, uint8_t to) -> int64_t {
     int64_t from_num = color_to_num(from);
     int64_t to_num = color_to_num(to);
 
-    return (distance_nums(from_num, to_num));
+    int64_t distance = to_num - from_num;
+
+    if (distance <= 0) {
+        distance += 6;
+    }
+
+    return distance;
 }
 
 auto solve(std::span<const uint8_t> input_bytes) -> int64_t {
-
     std::array<int64_t, 256> counts_wide{};
-
     std::array<int64_t, 6> counts{};
 
     for (uint8_t b : input_bytes) {
@@ -68,25 +71,25 @@ auto solve(std::span<const uint8_t> input_bytes) -> int64_t {
     counts[4] = counts_wide['b'];
     counts[5] = counts_wide['v'];
 
-    std::vector<int64_t> nonzero_thingies{};
+    std::vector<int64_t> occurred_colors{};
 
     for (int i : std::views::iota(0, 6)) {
         if (counts[static_cast<size_t>(i)] > 0) {
-            nonzero_thingies.push_back(i);
+            occurred_colors.push_back(i);
         }
     }
 
     int64_t sum = 0;
 
-    for (int64_t nonzero : nonzero_thingies) {
-        sum += (counts[static_cast<size_t>(nonzero)] - 1) * 6;
+    for (int64_t color : occurred_colors) {
+        sum += (counts[static_cast<size_t>(color)] - 1) * 6;
     }
 
-    sum += distance_nums(0, nonzero_thingies[0]);
+    sum += distance_nums(0, occurred_colors[0]);
 
-    std::reverse(nonzero_thingies.begin(), nonzero_thingies.end());
+    std::reverse(occurred_colors.begin(), occurred_colors.end());
 
-    for (auto pair : nonzero_thingies | std::views::slide(2)) {
+    for (auto pair : occurred_colors | std::views::slide(2)) {
         sum += distance_nums(pair[0], pair[1]);
     }
 
