@@ -48,7 +48,8 @@ auto solve(std::span<const uint8_t> input_bytes) -> int64_t {
     for (int64_t space_width : std::views::iota(0, grid_width)) {
         for (int64_t space_height : std::views::iota(0, grid_height)) {
             for (int64_t square_len :
-                 std::views::iota(1, std::min(grid_width, grid_height))) {
+                 std::views::iota(1, std::min(grid_width - space_width,
+                                              grid_height - space_height))) {
                 for (int64_t rotation : std::views::iota(0, square_len)) {
                     if (is_tree(grid, grid_width, grid_height,
                                 space_width + rotation, space_height) &&
