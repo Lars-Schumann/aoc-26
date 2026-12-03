@@ -1,0 +1,4 @@
+[toolchain]
+channel = "nightly-2026-12-02"
+profile = "default"
+components = ["rust-src", "rust-analyzer"]
