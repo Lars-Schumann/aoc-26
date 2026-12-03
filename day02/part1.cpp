@@ -5,49 +5,55 @@
 
 // roygbv
 
-auto byte_to_num(uint8_t byte) -> int64_t {
-  if (byte == 'r') {
-    return 0;
-  } else if (byte == 'o') {
-    return 1;
-  } else if (byte == 'y') {
-    return 2;
-  } else if (byte == 'g') {
-    return 3;
-  } else if (byte == 'b') {
-    return 4;
-  } else if (byte == 'v') {
-    return 5;
-  }
+auto color_to_num(uint8_t color) -> int64_t {
+    switch (color) {
+    case 'r':
+        return 0;
 
-  throw;
+    case 'o':
+        return 1;
+
+    case 'y':
+        return 2;
+    case 'g':
+        return 3;
+
+    case 'b':
+        return 4;
+
+    case 'v':
+        return 5;
+
+    default:
+        throw "unknow color";
+    }
 }
 
-auto distance_chars(uint8_t from, uint8_t to) -> uint64_t {
-  int64_t from_num = byte_to_num(from);
-  int64_t to_num = byte_to_num(to);
+auto distance_colors(uint8_t from, uint8_t to) -> uint64_t {
+    int64_t from_num = color_to_num(from);
+    int64_t to_num = color_to_num(to);
 
-  int64_t res = to_num - from_num;
+    int64_t res = to_num - from_num;
 
-  if (res <= 0) {
-    res += 6;
-  }
+    if (res <= 0) {
+        res += 6;
+    }
 
-  return static_cast<uint64_t>(res);
+    return static_cast<uint64_t>(res);
 }
 
 auto solve(std::span<const uint8_t> input_bytes) -> uint64_t {
 
-  uint64_t sum = 0;
+    uint64_t sum = 0;
 
-  uint8_t current = 'r';
+    uint8_t current = 'r';
 
-  for (uint8_t next : input_bytes) {
-    sum += distance_chars(current, next);
-    current = next;
-  }
+    for (uint8_t next : input_bytes) {
+        sum += distance_colors(current, next);
+        current = next;
+    }
 
-  return sum;
+    return sum;
 }
 
 int main() { return harness::run<solve>(); }
