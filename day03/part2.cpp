@@ -2,13 +2,13 @@
 
 #include <algorithm>
 #include <cstdint>
-#include <print>
 #include <ranges>
 #include <span>
 #include <vector>
 
-auto is_tree(std::vector<bool> grid, int64_t grid_width, int64_t grid_height,
-             int64_t space_width, int64_t space_height) -> bool {
+auto is_tree(const std::vector<bool> &grid, int64_t grid_width,
+             int64_t grid_height, int64_t space_width, int64_t space_height)
+    -> bool {
     if (space_width >= grid_width || space_height >= grid_height) {
         return false;
     }
@@ -42,9 +42,6 @@ auto solve(std::span<const uint8_t> input_bytes) -> int64_t {
     }
 
     const int64_t grid_height = static_cast<int64_t>(grid.size()) / grid_width;
-
-    std::println("width: {}, height: {}, grid: {}", grid_width, grid_height,
-                 grid);
 
     int64_t counter = 0;
 
