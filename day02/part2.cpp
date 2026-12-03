@@ -29,7 +29,8 @@ auto color_to_num(uint8_t color) -> int64_t {
         return 5;
 
     default:
-        throw "unknown color";
+        std::println(stderr, "unknown color {:?}", static_cast<char>(color));
+        std::abort();
     }
 }
 
