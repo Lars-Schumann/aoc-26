@@ -9,6 +9,9 @@
 #include <string>
 
 #ifdef BENCH
+#include <algorithm>
+#include <chrono>
+#include <utility>
 #define ANKERL_NANOBENCH_IMPLEMENT
 #include <nanobench.h>
 #endif
@@ -26,9 +29,25 @@ int run([[maybe_unused]] std::source_location loc =
   std::println("{}", Solve(input));
 #else
   std::println("result: {}", Solve(input));
+
+  using clock = std::chrono::steady_clock;
+  auto fastest = clock::duration::max();
+  for (int i = 0; i < 10; ++i) {
+    const auto start = clock::now();
+    ankerl::nanobench::doNotOptimizeAway(Solve(input));
+    fastest = std::min(fastest, clock::now() - start);
+  }
+  using namespace std::chrono_literals;
+  const auto [unit, unit_name] =
+      fastest < 1us   ? std::pair{std::chrono::duration<double>{1ns}, "ns"}
+      : fastest < 1ms ? std::pair{std::chrono::duration<double>{1us}, "us"}
+      : fastest < 1s  ? std::pair{std::chrono::duration<double>{1ms}, "ms"}
+                      : std::pair{std::chrono::duration<double>{1s}, "s"};
+
   ankerl::nanobench::Bench()
       .title(loc.file_name())
       .unit("solve")
+      .timeUnit(unit, unit_name)
       .warmup(1000)
       .run("solve", [&] {
         ankerl::nanobench::doNotOptimizeAway(input);
