@@ -1,5 +1,8 @@
 #![allow(unused)]
 
+use core::hint::black_box;
+use rayon::prelude::*;
+
 static __INPUT: &[u8] = include_bytes!("../../cpp/day04/input.txt");
 
 fn stride_works(input: &[u8], stride_length: usize) -> bool {
@@ -17,7 +20,7 @@ fn stride_works(input: &[u8], stride_length: usize) -> bool {
 }
 
 fn part2() -> usize {
-    let barcode: Vec<u8> = core::hint::black_box(__INPUT)
+    let barcode: Vec<u8> = black_box(__INPUT)
         .iter()
         .copied()
         .filter(|&b| b != b'\n')
@@ -25,12 +28,34 @@ fn part2() -> usize {
 
     (1..=barcode.len())
         .find(|&stride_length| stride_works(&barcode, stride_length))
-        .expect("any stride length >=`input.len()` should always work")
+        .expect("any stride length >= input.len() should always work")
 }
 
+fn part1() -> usize {
+    let barcodes: &[u8] = black_box(__INPUT);
+
+    barcodes
+        .par_split(|&b| b == b'\n')
+        .map(|barcode| {
+            (1..=barcode.len())
+                .find(|&stride_length| stride_works(barcode, stride_length))
+                .expect("this needs to work")
+        })
+        .sum()
+}
 #[cfg(test)]
 mod test {
     use test::Bencher;
+
+    #[test]
+    fn part1() {
+        dbg!(super::part1());
+    }
+
+    #[bench]
+    fn bench_part1(b: &mut Bencher) {
+        b.iter(super::part1);
+    }
 
     #[test]
     fn part2() {
@@ -39,6 +64,12 @@ mod test {
 
     #[bench]
     fn bench_part2(b: &mut Bencher) {
+        b.iter(super::part2);
+    }
+
+    #[bench]
+    fn bench_both(b: &mut Bencher) {
+        b.iter(super::part1);
         b.iter(super::part2);
     }
 }
