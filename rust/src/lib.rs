@@ -1,6 +1,13 @@
+#![cfg_attr(test, feature(test))]
+
+#[cfg(test)]
+extern crate test;
+
 pub fn add(left: u64, right: u64) -> u64 {
     left + right
 }
+
+mod day03;
 
 #[cfg(test)]
 mod tests {
