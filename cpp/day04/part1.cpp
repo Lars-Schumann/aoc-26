@@ -1,75 +1,86 @@
 #include "../common/harness.hpp"
 
 #include <algorithm>
+#include <cstddef>
 #include <cstdint>
 #include <ranges>
 #include <span>
 #include <vector>
 
-auto is_tree(const std::vector<bool> &grid, int64_t grid_width,
-             int64_t grid_height, int64_t space_width, int64_t space_height)
-    -> bool {
-    if (space_width >= grid_width || space_height >= grid_height) {
+// r o y g b v
+
+auto period_creates_barcode_up_to_len(std::vector<uint8_t> &period,
+                                      std::vector<uint8_t> &barcode) -> bool {
+    size_t period_len = period.size();
+    size_t period_index = 0;
+
+    for (uint8_t color : barcode) {
+        if (color == '?' || color == period.at(period_index)) {
+            period_index = (period_index + 1) % period_len;
+            continue;
+        }
         return false;
     }
-
-    return grid.at(
-        static_cast<size_t>(space_width + space_height * grid_width));
+    return true;
 }
 
 auto solve(std::span<const uint8_t> input_bytes) -> int64_t {
-    std::vector<bool> grid{};
 
-    int64_t grid_width = 0;
-    bool found_width = false;
+    std::array<uint8_t, 6> all_colors = {'r', 'o', 'y', 'g', 'b', 'v'};
+    std::vector<std::vector<std::vector<uint8_t>>> all_periods = {};
 
-    for (uint8_t space : input_bytes) {
-        if (!found_width) {
-            if (space != '\n') {
-                grid_width++;
-            } else {
-                found_width = true;
+    std::vector<std::vector<uint8_t>> empty1{};
+    all_periods.push_back(empty1);
+
+    for (uint8_t color : all_colors) {
+
+        std::vector<uint8_t> color_vec{color};
+        all_periods.at(0).push_back(color_vec);
+    }
+
+    for (size_t i = 1; i < 9; i++) {
+        std::vector<std::vector<uint8_t>> empty{};
+        all_periods.push_back(empty);
+        std::vector<std::vector<uint8_t>> new_all_colors{};
+        for (uint8_t color : all_colors) {
+            for (std::vector<uint8_t> period : all_periods.at(i - 1)) {
+                std::vector<uint8_t> new_period = period;
+                new_period.push_back(color);
+                all_periods.at(i).push_back(new_period);
             }
-        }
-        switch (space) {
-        case '#':
-            grid.push_back(true);
-            break;
-        case '.':
-            grid.push_back(false);
-        default:
         }
     }
 
-    const int64_t grid_height = static_cast<int64_t>(grid.size()) / grid_width;
+    int64_t sum = 0;
 
-    int64_t counter = 0;
+    std::vector<uint8_t> barcode{};
 
-    for (int64_t space_width : std::views::iota(0, grid_width)) {
-        for (int64_t space_height : std::views::iota(0, grid_height)) {
-            if (!is_tree(grid, grid_width, grid_height, space_width,
-                         space_height)) {
-                continue;
-            }
-            for (int64_t square_len :
-                 std::views::iota(1, std::min(grid_width - space_width,
-                                              grid_height - space_height))) {
-                if (is_tree(grid, grid_width, grid_height, space_width,
-                            space_height) &&
-                    is_tree(grid, grid_width, grid_height,
-                            space_width + square_len, space_height) &&
-                    is_tree(grid, grid_width, grid_height, space_width,
-                            space_height + square_len) &&
-                    is_tree(grid, grid_width, grid_height,
-                            space_width + square_len,
-                            space_height + square_len)) {
-                    counter++;
+    for (uint8_t byte : input_bytes) {
+        if (byte != '\n') {
+            barcode.push_back(byte);
+        } else /* we have a full barcode*/ {
+
+            // std::println("barcode is: {}", barcode);
+            for (size_t min_period_index = 0; min_period_index < 9;
+                 min_period_index++) {
+                for (std::vector<uint8_t> period :
+                     all_periods.at(min_period_index)) {
+                    if (period_creates_barcode_up_to_len(period, barcode)) {
+                        // std::println("period: {} creates barcode: {}",
+                        // period,
+                        //              barcode);
+                        sum += min_period_index + 1;
+                        goto found;
+                    }
                 }
             }
+
+        found:;
+            barcode.clear();
         }
     }
 
-    return counter;
+    return sum;
 }
 
 int main() { return harness::run<solve>(); }

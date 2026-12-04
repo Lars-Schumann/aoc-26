@@ -1,74 +1,86 @@
 #include "../common/harness.hpp"
 
 #include <algorithm>
+#include <cstddef>
 #include <cstdint>
+#include <print>
 #include <ranges>
 #include <span>
 #include <vector>
 
-auto is_tree(const std::vector<bool> &grid, int64_t grid_width,
-             int64_t grid_height, int64_t space_width, int64_t space_height)
-    -> bool {
-    if (space_width >= grid_width || space_height >= grid_height) {
-        return false;
-    }
+// r o y g b v
 
-    return grid.at(
-        static_cast<size_t>(space_width + space_height * grid_width));
+auto period_creates_barcode_up_to_len(std::vector<uint8_t> &period,
+                                      std::vector<uint8_t> &barcode)
+    -> int64_t {
+    int64_t matching_len = 0;
+
+    size_t period_len = period.size();
+    size_t period_index = 0;
+
+    for (uint8_t color : barcode) {
+        if (color == '?' || color == period.at(period_index)) {
+            period_index = (period_index + 1) % period_len;
+            matching_len += 1;
+        } else {
+            return matching_len;
+        }
+    }
+    return matching_len;
 }
 
 auto solve(std::span<const uint8_t> input_bytes) -> int64_t {
-    std::vector<bool> grid{};
 
-    int64_t grid_width = 0;
-    bool found_width = false;
+    std::vector<uint8_t> barcode = {};
 
-    for (uint8_t space : input_bytes) {
-        if (!found_width) {
-            if (space != '\n') {
-                grid_width++;
-            } else {
-                found_width = true;
-            }
-        }
-        switch (space) {
-        case '#':
-            grid.push_back(true);
-            break;
-        case '.':
-            grid.push_back(false);
-        default:
+    for (uint8_t byte : input_bytes) {
+        if (byte != '\n') {
+            barcode.push_back(byte);
         }
     }
 
-    const int64_t grid_height = static_cast<int64_t>(grid.size()) / grid_width;
+    // std::println("barcode: {}", barcode);
 
-    int64_t counter = 0;
+    for (int64_t period_len : std::views::iota(1, 100'000)) {
+        std::vector<uint8_t> chunk_mask{};
+        for (int i = 0; i < period_len; i++) {
+            chunk_mask.push_back('X');
+        }
 
-    for (int64_t space_width : std::views::iota(0, grid_width)) {
-        for (int64_t space_height : std::views::iota(0, grid_height)) {
-            for (int64_t square_len :
-                 std::views::iota(1, std::min(grid_width - space_width,
-                                              grid_height - space_height))) {
-                for (int64_t rotation : std::views::iota(0, square_len)) {
-                    if (is_tree(grid, grid_width, grid_height,
-                                space_width + rotation, space_height) &&
-                        is_tree(grid, grid_width, grid_height,
-                                space_width + square_len,
-                                space_height + rotation) &&
-                        is_tree(grid, grid_width, grid_height, space_width,
-                                space_height + square_len - rotation) &&
-                        is_tree(grid, grid_width, grid_height,
-                                space_width + square_len - rotation,
-                                space_height + square_len)) {
-                        counter++;
-                    }
+        // println("initial chunk_mask: {}", chunk_mask);
+
+        bool works = true;
+
+        for (auto chunk : barcode | std::views::chunk(period_len)) {
+
+            // println("chunk_mask: {}", chunk_mask);
+
+            for (size_t chunk_index : std::views::indices(chunk.size())) {
+
+                uint8_t chunk_mask_elem = chunk_mask.at(chunk_index);
+                uint8_t chunk_elem = chunk[chunk_index];
+
+                if (chunk_elem == '?') {
+                    continue;
+                }
+                if (chunk_mask_elem == 'X') {
+                    chunk_mask.at(chunk_index) = chunk_elem;
+                } else if (chunk_mask_elem != chunk_elem) {
+                    works = false;
+                    goto outer;
                 }
             }
         }
+    outer:;
+
+        if (works) {
+            // std::println("mask that worked: {}",
+            //              std::string(chunk_mask.begin(), chunk_mask.end()));
+            return period_len;
+        }
     }
 
-    return counter;
+    return INT64_MAX;
 }
 
 int main() { return harness::run<solve>(); }
