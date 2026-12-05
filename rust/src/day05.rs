@@ -55,7 +55,7 @@ fn parse_input(input: &[u8]) -> Vec<Button> {
         .split(|&b| b == b' ')
         .map(|button| &button[1..button.len() - 1])
         .map(|button| {
-            dbg!(button.as_ascii().unwrap());
+            // dbg!(button.as_ascii().unwrap());
             match button[0] {
                 b'o' => Button::Oct,
                 b'b' => Button::Bksp,
@@ -63,7 +63,7 @@ fn parse_input(input: &[u8]) -> Vec<Button> {
                 b'/' => Button::Divide((button[1] - b'0') as i32),
                 num @ b'0'..=b'9' if button.len() == 1 => Append((num - b'0') as i32),
                 num => {
-                    assert!(button[1] == b'-' && button[2] == b'>');
+                    // assert!(button[1] == b'-' && button[2] == b'>');
                     Button::Replace {
                         from: (num - b'0') as i32,
                         to: (button[3] - b'0') as i32,
@@ -80,40 +80,16 @@ fn part1() -> i32 {
     let buttons: Vec<Button> = parse_input(input);
     //dbg!(buttons);
 
-    let mut reachable: Vec<i32> = vec![0];
-
-    for b in &buttons {
-        let display: i32 = 0;
-        reachable.push(apply_button_press_p1(*b, display));
-    }
+    let mut reachable: Vec<i32> = Vec::with_capacity(10_000);
 
     for b1 in &buttons {
+        reachable.push(apply_button_press_p1(*b1, 0));
         for b2 in &buttons {
-            let display: i32 = 0;
-            reachable.push(apply_button_press_p1(
-                *b2,
-                apply_button_press_p1(*b1, display),
-            ));
-        }
-    }
-
-    for b1 in &buttons {
-        for b2 in &buttons {
-            let display: i32 = 0;
-            reachable.push(apply_button_press_p1(
-                *b2,
-                apply_button_press_p1(*b1, display),
-            ));
-        }
-    }
-
-    for b1 in &buttons {
-        for b2 in &buttons {
+            reachable.push(apply_button_press_p1(*b2, apply_button_press_p1(*b1, 0)));
             for b3 in &buttons {
-                let display: i32 = 0;
                 reachable.push(apply_button_press_p1(
                     *b3,
-                    apply_button_press_p1(*b2, apply_button_press_p1(*b1, display)),
+                    apply_button_press_p1(*b2, apply_button_press_p1(*b1, 0)),
                 ));
             }
         }
@@ -132,27 +108,33 @@ fn part2() -> i32 {
 
     let mut reachable_displays: Vec<i32> = vec![0];
 
-    loop {
-        let mut new_reachable_displays = reachable_displays.clone();
+    let mut reachable_bitset: [bool; 10_000] = [false; _];
 
-        for &button in &buttons {
-            for &reachable_display in &reachable_displays {
-                new_reachable_displays.push(apply_button_press_p2(button, reachable_display));
+    reachable_bitset[0] = true;
+
+    loop {
+        let mut bitset_has_changed = false;
+        for num in 0..=9_999 {
+            if reachable_bitset[num] {
+                for &button in &buttons {
+                    let new_reachable = apply_button_press_p2(button, num as i32);
+                    if reachable_bitset[new_reachable as usize] {
+                        continue;
+                    } else {
+                        bitset_has_changed = true;
+                        reachable_bitset[new_reachable as usize] = true;
+                    }
+                }
             }
         }
-
-        new_reachable_displays.sort_unstable();
-        new_reachable_displays.dedup();
-
-        if reachable_displays.len() == new_reachable_displays.len() {
+        if !bitset_has_changed {
             break;
         }
-
-        reachable_displays = new_reachable_displays;
-        dbg!(reachable_displays.len());
     }
 
-    reachable_displays.iter().sum()
+    (0i32..=9_999)
+        .filter(|&num| reachable_bitset[num as usize])
+        .sum()
 }
 
 #[cfg(test)]
@@ -170,7 +152,7 @@ mod test {
     }
 
     #[test]
-    fn d5part2() {
+    fn part2() {
         dbg!(super::part2());
     }
 
