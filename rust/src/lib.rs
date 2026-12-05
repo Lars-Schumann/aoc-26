@@ -1,5 +1,5 @@
 #![cfg_attr(test, feature(test))]
-#![feature(const_array, const_trait_impl)]
+
 #[cfg(test)]
 extern crate test;
 

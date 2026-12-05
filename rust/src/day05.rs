@@ -18,18 +18,29 @@ enum Button {
     Bksp,
 }
 
+fn replace(cur: u32, from: u32, to: u32) -> u32 {
+    if cur == 0 && from == 0 {
+        return to;
+    }
+    let mut rest = cur;
+    let mut p = 1;
+    let mut res = cur;
+    while rest > 0 {
+        if rest % 10 == from {
+            res = res - from * p + to * p;
+        }
+        rest /= 10;
+        p *= 10;
+    }
+    res
+}
+
 fn apply_button_press_p1(button: Button, display: u32) -> u32 {
     match button {
         Append(num) => display * 10 + num,
         Button::Multiply(num) => display * num,
         Button::Divide(num) => display / num,
-        Button::Replace { from, to } => {
-            let mut display_string = display.to_string();
-            display_string
-                .replace(&from.to_string(), &to.to_string())
-                .parse()
-                .unwrap()
-        }
+        Button::Replace { from, to } => replace(display, from, to),
         Button::Oct => octalify(display),
         Button::Bksp => display / 10,
     }
@@ -45,22 +56,17 @@ fn apply_button_press_p2(button: Button, display: u32) -> u32 {
     }
 }
 
-fn octalify(num: u32) -> u32 {
-    const fn octalify(mut num: usize) -> u16 {
-        let mut octal = 0;
-        let mut place = 1;
+fn octalify(mut num: u32) -> u32 {
+    let mut octal = 0;
+    let mut place = 1;
 
-        while num > 0 {
-            octal += (num % 8) * place;
-            place *= 10;
-            num /= 8;
-        }
-
-        octal as u16
+    while num > 0 {
+        octal += (num % 8) * place;
+        place *= 10;
+        num /= 8;
     }
-    static LUT: [u16; 10_000] = core::array::from_fn(octalify);
 
-    LUT[num as usize] as u32
+    octal
 }
 
 fn parse_input(input: &[u8]) -> Vec<Button> {
@@ -182,6 +188,24 @@ mod test {
                 super::octalify(n),
                 format!("{:o}", n).parse::<u32>().unwrap(),
             );
+        }
+    }
+
+    #[test]
+    fn replace_matches_string_replace() {
+        for from in 0..=9u32 {
+            for to in 0..=9u32 {
+                for n in 0..=9_999u32 {
+                    assert_eq!(
+                        super::replace(n, from, to),
+                        n.to_string()
+                            .replace(&from.to_string(), &to.to_string())
+                            .parse::<u32>()
+                            .unwrap(),
+                        "replace({n}, {from}, {to})",
+                    );
+                }
+            }
         }
     }
 }
