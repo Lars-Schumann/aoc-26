@@ -54,22 +54,17 @@ fn parse_input(input: &[u8]) -> Vec<Button> {
     input
         .split(|&b| b == b' ')
         .map(|button| &button[1..button.len() - 1])
-        .map(|button| {
-            // dbg!(button.as_ascii().unwrap());
-            match button[0] {
-                b'o' => Button::Oct,
-                b'b' => Button::Bksp,
-                b'*' => Button::Multiply((button[1] - b'0') as i32),
-                b'/' => Button::Divide((button[1] - b'0') as i32),
-                num @ b'0'..=b'9' if button.len() == 1 => Append((num - b'0') as i32),
-                num => {
-                    // assert!(button[1] == b'-' && button[2] == b'>');
-                    Button::Replace {
-                        from: (num - b'0') as i32,
-                        to: (button[3] - b'0') as i32,
-                    }
-                }
-            }
+        .map(|button| match button {
+            b"oct" => Button::Oct,
+            b"bksp" => Button::Bksp,
+            [b'*', num] => Button::Multiply((num - b'0') as i32),
+            [b'/', num] => Button::Divide((num - b'0') as i32),
+            [num] => Button::Append((num - b'0') as i32),
+            [from, b'-', b'>', to] => Button::Replace {
+                from: (from - b'0') as i32,
+                to: (to - b'0') as i32,
+            },
+            _ => unreachable!(),
         })
         .collect()
 }
