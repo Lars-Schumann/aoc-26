@@ -9,15 +9,15 @@ static __INPUT: &[u8] = include_bytes!("../../cpp/day05/input.txt");
 
 #[derive(Debug, Copy, Clone, PartialEq, Eq)]
 enum Button {
-    Append(i32),
-    Multiply(i32),
-    Divide(i32),
-    Replace { from: i32, to: i32 },
+    Append(u32),
+    Multiply(u32),
+    Divide(u32),
+    Replace { from: u32, to: u32 },
     Oct,
     Bksp,
 }
 
-fn apply_button_press_p1(button: Button, display: i32) -> i32 {
+fn apply_button_press_p1(button: Button, display: u32) -> u32 {
     match button {
         Append(num) => display * 10 + num,
         Button::Multiply(num) => display * num,
@@ -34,7 +34,7 @@ fn apply_button_press_p1(button: Button, display: i32) -> i32 {
     }
 }
 
-fn apply_button_press_p2(button: Button, display: i32) -> i32 {
+fn apply_button_press_p2(button: Button, display: u32) -> u32 {
     let new_display = apply_button_press_p1(button, display);
 
     if new_display <= 9999 {
@@ -51,19 +51,19 @@ fn parse_input(input: &[u8]) -> Vec<Button> {
         .map(|button| match button {
             b"oct" => Button::Oct,
             b"bksp" => Button::Bksp,
-            [b'*', num] => Button::Multiply((num - b'0') as i32),
-            [b'/', num] => Button::Divide((num - b'0') as i32),
-            [num] => Button::Append((num - b'0') as i32),
+            [b'*', num] => Button::Multiply((num - b'0') as u32),
+            [b'/', num] => Button::Divide((num - b'0') as u32),
+            [num] => Button::Append((num - b'0') as u32),
             [from, b'-', b'>', to] => Button::Replace {
-                from: (from - b'0') as i32,
-                to: (to - b'0') as i32,
+                from: (from - b'0') as u32,
+                to: (to - b'0') as u32,
             },
             _ => unreachable!(),
         })
         .collect()
 }
 
-fn part1() -> i32 {
+fn part1() -> u32 {
     let input: &[u8] = black_box(__INPUT);
 
     let buttons: Vec<Button> = parse_input(input);
@@ -74,7 +74,7 @@ fn part1() -> i32 {
         .collect();
     //dbg!(buttons);
 
-    let mut reachable: Vec<i32> = Vec::with_capacity(10_000);
+    let mut reachable: Vec<u32> = Vec::with_capacity(10_000);
 
     for b1 in &buttons_no_bksp {
         reachable.push(apply_button_press_p1(*b1, 0));
@@ -105,11 +105,11 @@ fn part2() -> i32 {
     let mut reachable_bitset: [bool; 10_000] = [false; _];
     reachable_bitset[0] = true;
 
-    let mut newly_reached_nums: Vec<i32> = vec![0];
+    let mut newly_reached_nums: Vec<u32> = vec![0];
 
     loop {
         let mut bitset_has_changed = false;
-        let mut new_newly_reached_nums: Vec<i32> = vec![];
+        let mut new_newly_reached_nums: Vec<u32> = vec![];
 
         for &num in &newly_reached_nums {
             if reachable_bitset[num as usize] {
