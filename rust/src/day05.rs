@@ -7,7 +7,7 @@ use crate::day05::Button::Append;
 
 static __INPUT: &[u8] = include_bytes!("../../cpp/day05/input.txt");
 
-#[derive(Debug, Copy, Clone)]
+#[derive(Debug, Copy, Clone, PartialEq, Eq)]
 enum Button {
     Append(i32),
     Multiply(i32),
@@ -78,13 +78,18 @@ fn part1() -> i32 {
     let input: &[u8] = black_box(__INPUT);
 
     let buttons: Vec<Button> = parse_input(input);
+    let buttons_no_bksp: Vec<Button> = buttons
+        .clone()
+        .into_iter()
+        .filter(|&b| b != Button::Bksp)
+        .collect();
     //dbg!(buttons);
 
     let mut reachable: Vec<i32> = Vec::with_capacity(10_000);
 
-    for b1 in &buttons {
+    for b1 in &buttons_no_bksp {
         reachable.push(apply_button_press_p1(*b1, 0));
-        for b2 in &buttons {
+        for b2 in &buttons_no_bksp {
             reachable.push(apply_button_press_p1(*b2, apply_button_press_p1(*b1, 0)));
             for b3 in &buttons {
                 reachable.push(apply_button_press_p1(
