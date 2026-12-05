@@ -1,4 +1,5 @@
 #![cfg_attr(test, feature(test))]
+#![feature(ascii_char)]
 
 #[cfg(test)]
 extern crate test;
@@ -9,6 +10,7 @@ pub fn add(left: u64, right: u64) -> u64 {
 
 mod day03;
 mod day04;
+mod day05;
 
 #[cfg(test)]
 mod tests {
