@@ -1,6 +1,7 @@
 #![allow(unused)]
 
 use core::hint::black_box;
+use core::sync::atomic::{AtomicBool, Ordering::Relaxed};
 use rayon::prelude::*;
 
 use crate::day05::Button::Append;
@@ -118,39 +119,29 @@ fn part2() -> i32 {
 
     let buttons: Vec<Button> = parse_input(input);
 
-    let mut reachable_displays: Vec<i32> = vec![0];
-
-    let mut reachable_bitset: [bool; 10_000] = [false; _];
-    reachable_bitset[0] = true;
+    let reachable_bitset: [AtomicBool; 10_000] = [const { AtomicBool::new(false) }; _];
+    reachable_bitset[0].store(true, Relaxed);
 
     let mut newly_reached_nums: Vec<u32> = vec![0];
 
-    loop {
-        let mut bitset_has_changed = false;
-        let mut new_newly_reached_nums: Vec<u32> = vec![];
-
-        for &num in &newly_reached_nums {
-            if reachable_bitset[num as usize] {
-                for &button in &buttons {
-                    let new_reachable = apply_button_press_p2(button, num);
-                    if reachable_bitset[new_reachable as usize] {
-                        continue;
-                    } else {
-                        bitset_has_changed = true;
-                        new_newly_reached_nums.push(new_reachable);
-                        reachable_bitset[new_reachable as usize] = true;
-                    }
-                }
-            }
-        }
-        if !bitset_has_changed {
-            break;
-        }
-        newly_reached_nums = new_newly_reached_nums;
+    while !newly_reached_nums.is_empty() {
+        newly_reached_nums = newly_reached_nums
+            .par_iter()
+            .with_min_len(64)
+            .flat_map_iter(|&num| {
+                buttons
+                    .iter()
+                    .map(move |&button| apply_button_press_p2(button, num))
+                    // only 1 thread should bring a newly reached num into the next iteration
+                    .filter(|&new_reachable| {
+                        !reachable_bitset[new_reachable as usize].swap(true, Relaxed)
+                    })
+            })
+            .collect();
     }
 
     (0i32..=9_999)
-        .filter(|&num| reachable_bitset[num as usize])
+        .filter(|&num| reachable_bitset[num as usize].load(Relaxed))
         .sum()
 }
 
