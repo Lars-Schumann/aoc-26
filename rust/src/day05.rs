@@ -109,19 +109,23 @@ fn part2() -> i32 {
     let mut reachable_displays: Vec<i32> = vec![0];
 
     let mut reachable_bitset: [bool; 10_000] = [false; _];
-
     reachable_bitset[0] = true;
+
+    let mut newly_reached_nums: Vec<i32> = vec![0];
 
     loop {
         let mut bitset_has_changed = false;
-        for num in 0..=9_999 {
-            if reachable_bitset[num] {
+        let mut new_newly_reached_nums: Vec<i32> = vec![];
+
+        for &num in &newly_reached_nums {
+            if reachable_bitset[num as usize] {
                 for &button in &buttons {
-                    let new_reachable = apply_button_press_p2(button, num as i32);
+                    let new_reachable = apply_button_press_p2(button, num);
                     if reachable_bitset[new_reachable as usize] {
                         continue;
                     } else {
                         bitset_has_changed = true;
+                        new_newly_reached_nums.push(new_reachable);
                         reachable_bitset[new_reachable as usize] = true;
                     }
                 }
@@ -130,6 +134,7 @@ fn part2() -> i32 {
         if !bitset_has_changed {
             break;
         }
+        newly_reached_nums = new_newly_reached_nums;
     }
 
     (0i32..=9_999)
