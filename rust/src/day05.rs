@@ -8,11 +8,11 @@ use crate::day05::Button::Append;
 
 static __INPUT: &[u8] = include_bytes!("../../cpp/day05/input.txt");
 
-#[derive(Debug, Copy, Clone, PartialEq, Eq)]
+#[derive(Debug, Copy, Clone)]
 enum Button {
     Append(u32),
     Multiply(u32),
-    Divide(u32),
+    Divide(strength_reduce::StrengthReducedU32),
     Replace { from: u32, to: u32 },
     Oct,
     Bksp,
@@ -77,7 +77,9 @@ fn parse_input(input: &[u8]) -> Vec<Button> {
             b"oct" => Button::Oct,
             b"bksp" => Button::Bksp,
             [b'*', num] => Button::Multiply((num - b'0') as u32),
-            [b'/', num] => Button::Divide((num - b'0') as u32),
+            [b'/', num] => Button::Divide(strength_reduce::StrengthReducedU32::new(
+                (num - b'0') as u32,
+            )),
             [num] => Button::Append((num - b'0') as u32),
             [from, b'-', b'>', to] => Button::Replace {
                 from: (from - b'0') as u32,
@@ -95,7 +97,7 @@ fn part1() -> u32 {
     let buttons_no_bksp: Vec<Button> = buttons
         .clone()
         .into_iter()
-        .filter(|&b| b != Button::Bksp)
+        .filter(|&b| !matches!(b, Button::Bksp))
         .collect();
     //dbg!(buttons);
 
