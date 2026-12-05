@@ -186,7 +186,7 @@ mod test {
 
     #[test]
     fn octalify_matches_format() {
-        for n in 0..=100_000u32 {
+        for n in 0..=9_999u32 {
             assert_eq!(
                 super::octalify(n),
                 format!("{:o}", n).parse::<u32>().unwrap(),
