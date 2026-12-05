@@ -29,7 +29,7 @@ fn apply_button_press_p1(button: Button, display: u32) -> u32 {
                 .parse()
                 .unwrap()
         }
-        Button::Oct => format!("{:o}", display).parse().unwrap(),
+        Button::Oct => octalify(display),
         Button::Bksp => display / 10,
     }
 }
@@ -42,6 +42,24 @@ fn apply_button_press_p2(button: Button, display: u32) -> u32 {
     } else {
         display
     }
+}
+
+fn octalify(num: u32) -> u32 {
+    const fn octalify(mut num: usize) -> u16 {
+        let mut octal = 0;
+        let mut place = 1;
+
+        while num > 0 {
+            octal += (num % 8) * place;
+            place *= 10;
+            num /= 8;
+        }
+
+        octal as u16
+    }
+    static LUT: [u16; 10_000] = core::array::from_fn(octalify);
+
+    LUT[num as usize] as u32
 }
 
 fn parse_input(input: &[u8]) -> Vec<Button> {
@@ -164,5 +182,15 @@ mod test {
     fn bench_both(b: &mut Bencher) {
         b.iter(super::part1);
         b.iter(super::part2);
+    }
+
+    #[test]
+    fn octalify_matches_format() {
+        for n in 0..=100_000u32 {
+            assert_eq!(
+                super::octalify(n),
+                format!("{:o}", n).parse::<u32>().unwrap(),
+            );
+        }
     }
 }
