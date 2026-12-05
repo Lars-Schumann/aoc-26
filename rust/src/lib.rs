@@ -1,5 +1,4 @@
 #![cfg_attr(test, feature(test))]
-#![feature(ascii_char)]
 
 #[cfg(test)]
 extern crate test;

@@ -18,23 +18,17 @@ enum Button {
 }
 
 fn apply_button_press_p1(button: Button, display: i32) -> i32 {
-    let mut display_string = display.to_string();
-
     match button {
-        Append(num) => {
-            if display == 0 {
-                num
-            } else {
-                display_string.push_str(&num.to_string());
-                display_string.parse().unwrap()
-            }
-        }
+        Append(num) => display * 10 + num,
         Button::Multiply(num) => display * num,
         Button::Divide(num) => display / num,
-        Button::Replace { from, to } => display_string
-            .replace(&from.to_string(), &to.to_string())
-            .parse()
-            .unwrap(),
+        Button::Replace { from, to } => {
+            let mut display_string = display.to_string();
+            display_string
+                .replace(&from.to_string(), &to.to_string())
+                .parse()
+                .unwrap()
+        }
         Button::Oct => format!("{:o}", display).parse().unwrap(),
         Button::Bksp => display / 10,
     }
