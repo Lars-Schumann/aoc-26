@@ -1,5 +1,6 @@
 #![feature(test)]
 #![feature(ascii_char)]
+#![feature(stmt_expr_attributes)]
 
 #[cfg(test)]
 extern crate test;
@@ -14,14 +15,4 @@ mod day05;
 mod day06;
 mod day07;
 mod day08;
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn it_works() {
-        let result = add(2, 2);
-        assert_eq!(result, 4);
-    }
-}
+mod day09;
